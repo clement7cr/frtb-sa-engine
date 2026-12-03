@@ -2,7 +2,7 @@
 
 **A differentiable implementation of the FRTB standardised approach (sensitivities-based method, BCBS MAR21) in JAX, with exact Euler capital attribution, an explanation of every daily capital move, and capital-optimal hedging.**
 
-![python](https://img.shields.io/badge/python-3.10%2B-blue) ![jax](https://img.shields.io/badge/JAX-autodiff-orange) ![tests](https://img.shields.io/badge/tests-40%20passing-brightgreen) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
+[![CI](https://github.com/clement7cr/frtb-sa-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/clement7cr/frtb-sa-engine/actions/workflows/ci.yml) ![python](https://img.shields.io/badge/python-3.10%2B-blue) ![jax](https://img.shields.io/badge/JAX-autodiff-orange) ![data](https://img.shields.io/badge/market%20data-LSEG-1f6feb) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
 
 The EU applies the FRTB market-risk capital rules from **1 January 2027**. From then on, every market-risk team has to answer three questions about the standardised approach, every day:
 
