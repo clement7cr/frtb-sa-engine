@@ -234,6 +234,8 @@ examples/sample_sensitivities.csv
 - [`pnl-explain-engine`](https://github.com/clement7cr/pnl-explain-engine): daily PnL explain, operational-break detection and the FRTB P&L attribution test.
 - [`risk-copilot`](https://github.com/clement7cr/risk-copilot): an AI analyst copilot that calls both engines as read-only tools. It uses this engine to compute the capital of the PnL engine's book, so that a booking error shows up in the PnL *and* in the capital.
 
+**Standardised against internal model.** `pnl-explain-engine` now computes the FRTB internal-model (IMA) capital of its book, and `risk-copilot` compares it with this engine's standardised capital on 4 books × 4 real-market dates: the internal model is 0.96 × SA in the median, from 0.53 to 1.78 ([details](https://github.com/clement7cr/risk-copilot#frtb-capital-standardised-approach-against-internal-model)).
+
 ## Methodology
 
 The derivations, in French, are in [docs/METHODOLOGY_FR.md](docs/METHODOLOGY_FR.md): the SBM formulas with a fully worked example, why the capital is homogeneous, Euler's theorem, integrated gradients and the curvature discontinuity, AAD vs bump-and-reprice, the hedge objective, and likely interview questions.
