@@ -149,34 +149,48 @@ The objective is non-convex and non-smooth, so this is a good hedge, not a certi
 
 ## 6. On real market data (LSEG)
 
-`frtb-sa run --market-data data/raw/refinitiv_compact.csv` revalues the same desk on the real markets of the
-last 61 trading days of an LSEG export, here 9 September to 2 December 2026. The export is produced by the script
-of [`pnl-explain-engine`](https://github.com/clement7cr/pnl-explain-engine). The data is licensed and is never
-committed.
+```bash
+python scripts/lseg_vols.py data/raw/lseg_quant_pack.csv.gz data/raw     # licensed export -> two CSV files
+frtb-sa run --market-data data/raw/refinitiv_compact.csv \
+            --implied-vols data/raw/implied_vols.csv --swaption-vols data/raw/swaption_vols.csv
+```
+
+The same desk is revalued on the real markets of the last 61 trading days of an LSEG export, here 9 September to
+2 December 2026. The data is licensed and is never committed.
 
 | Field | Source |
 |---|---|
 | EUR and USD zero curves | €STR OIS and SOFR OIS par rates, bootstrapped |
 | FX | EUR= |
-| Index spots and SX5E ATM vols | .STOXX50E, .FCHI, VSTOXX sub-indices (1M to 24M) |
-| Single names | BNP Paribas, Société Générale, TotalEnergies, Orange, Carrefour stand for the 5 demo names |
+| Index and single-name spots | .STOXX50E, .FCHI, BNP Paribas, Société Générale, TotalEnergies, Orange, Carrefour |
+| Equity implied vols | LSEG volatility surfaces, at the money, one term structure per name and per day |
+| Swaption normal vols | LSEG EUR and USD ATM matrices (expiry x tenor) |
 
 | Real-market run (book generated with seed 7) | EUR |
 |---|---:|
-| Capital, last day | 42,423,258 |
-| After the textbook hedge (delta with forwards, DV01 with 10y swaps) | 35,573,577 (−16%) |
-| After the capital-optimal hedge | 17,388,449 (−59%) |
+| Capital, last day | 41,294,622 |
+| After the textbook hedge (delta with forwards, DV01 with 10y swaps) | 35,560,804 (−14%) |
+| After the capital-optimal hedge | 15,961,402 (−61%) |
 
-**Approximations, stated by the run itself.** The export has no implied vols for the single names and no
-swaption vols:
+**What the real vols changed.** A first version had no implied vols for the single names and no swaption vols. It used
+proxies: VSTOXX scaled by a realised-vol ratio, and the realised vol of swap rates. The proxies still run when the two
+files are missing, which makes the comparison possible:
 
-* each single name's ATM term structure is the VSTOXX one scaled by its 60-day realised-vol ratio to the
-  Euro Stoxx 50;
-* swaption normal vols are the 60-day realised normal vols of the swap rates.
+| Last day, EUR | Proxy vols | Real vols | Change |
+|---|---:|---:|---:|
+| Total capital | 42,423,258 | 41,294,622 | −2.7% |
+| Rates vega | 4,472,031 | 5,844,660 | +30.7% |
+| Rates curvature | 3,561,646 | 2,490,776 | −30.1% |
+| Equity delta | 7,027,160 | 5,916,105 | −15.8% |
+| Equity vega | 7,742,160 | 6,924,647 | −10.6% |
+| Equity curvature | 8,762,592 | 9,292,210 | +6.0% |
 
-Real quotes can be dropped in with `--implied-vols` and `--swaption-vols`, as CSV files described in
-`market/lseg.py`. The loader is tested on a synthetic file in the same format, because the licensed file is
-never in the repository.
+The total looks right for the wrong reason: errors of 30% on two components offset each other. Over the 61 days the
+proxy overstates capital by 1% to 9%. **A proxy must be validated per risk class, never on the total.**
+
+One approximation remains, and the run prints it: the fictitious small cap follows the CAC 40, with its vol scaled by a
+realised-vol ratio. The loader is tested on synthetic files in the same format, because the licensed files are never in the
+repository.
 
 ## Quick start
 
@@ -226,7 +240,7 @@ examples/sample_sensitivities.csv
 * **Curvature scope**: only instruments with optionality, as MAR21 requires by default. Equity curvature in the "other sector" bucket 11 raises an explicit error rather than guessing.
 * **Smile dynamics**: equity curvature shocks move the smile with the spot (sticky moneyness), consistently with the delta.
 * **Pricing simplifications**: single-curve swaps with the floating leg at par, Bachelier swaptions, Black-Scholes equity options with a parametric skew. None of them changes the capital mechanics.
-* **Data**: the positions are synthetic. The market is simulated by default, or real (LSEG, section 6) with proxies for single-name implied vols and swaption vols. The engine itself is data-agnostic: feed it any CRIF-style file.
+* **Data**: the positions are synthetic. The market is simulated by default, or real (LSEG, section 6), with one proxy left for the fictitious small cap. The engine itself is data-agnostic: feed it any CRIF-style file.
 * **EU specifics**: CRR3 transposes MAR21 and adds temporary adjustments from 2027. Check local parameters before any regulatory use. This is a portfolio project, not a validated regulatory engine.
 
 ## Related projects
